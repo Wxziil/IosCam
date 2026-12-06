@@ -13,7 +13,5 @@ android.api = 33
 android.minapi = 24
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
-
-# Фиксируем NDK и ветку p4a для стабильной сборки
 p4a.branch = develop
 android.ndk = 28c
