@@ -13,5 +13,7 @@ android.api = 33
 android.minapi = 24
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
-p4a.branch = develop
+
+# ИСПРАВЛЕНО: правильное имя параметра (с нижним подчеркиванием)
+android.build_tools_version = 33.0.2
 android.ndk = 28c
