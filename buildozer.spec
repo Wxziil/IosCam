@@ -14,5 +14,5 @@ android.minapi = 24
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
 
-# Фиксируем версию build-tools, чтобы не было ошибки "Aidl not found"
-android.build_tools_version = 33.0.2
+# Фиксируем стабильную версию build-tools
+android.buildtools_version = 33.0.2
