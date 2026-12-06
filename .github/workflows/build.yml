@@ -34,14 +34,15 @@ jobs:
 
       - name: Install Android Build Tools & Accept Licenses
         run: |
-          # Даем Buildozer скачать базовые компоненты и принудительно принимаем лицензии
-          mkdir -p ~/.buildozer/android/platform
-          yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager "build-tools;33.0.2" || true
-          yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --licenses || true
+          # Принудительно устанавливаем build-tools 33.0.2 и принимаем лицензии
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_DIR"
+          yes | "$SDK_DIR/tools/bin/sdkmanager" "build-tools;33.0.2" || true
+          yes | "$SDK_DIR/tools/bin/sdkmanager" --licenses || true
 
       - name: Build APK with Buildozer
         run: |
-          # Автоматически отвечаем "y" на все вопросы во время сборки
+          # Автоматически отвечаем "y" на все вопросы
           echo y | buildozer android debug
 
       - name: Upload APK
