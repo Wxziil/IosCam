@@ -32,7 +32,7 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
-      - name: Setup Android SDK (Force correct path)
+      - name: Setup Android SDK & Install Build Tools
         run: |
           # Создаем папку, которую Buildozer ожидает увидеть
           SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
@@ -40,8 +40,6 @@ jobs:
           
           # Скачиваем Command-line Tools
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
-          
-          # Распаковываем во временную папку
           mkdir -p /tmp/android-tools
           unzip -q /tmp/cmdline-tools.zip -d /tmp/android-tools
           
@@ -49,12 +47,15 @@ jobs:
           mkdir -p "$SDK_DIR/cmdline-tools"
           mv /tmp/android-tools/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
           
-          # Создаем символическую ссылку, чтобы Buildozer нашел sdkmanager по старому пути
+          # Создаем символическую ссылку для sdkmanager
           mkdir -p "$SDK_DIR/tools/bin"
           ln -sf "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "$SDK_DIR/tools/bin/sdkmanager"
           
           # Принимаем лицензии
           yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          
+          # Принудительно устанавливаем нужные версии
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "platforms;android-33" "build-tools;33.0.2" || true
 
       - name: Build APK with Buildozer
         run: |
