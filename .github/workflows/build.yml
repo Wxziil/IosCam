@@ -15,7 +15,8 @@ jobs:
       - name: Build with Buildozer (Docker)
         uses: docker://ghcr.io/kivy/buildozer:latest
         with:
-          args: android debug
+          # "yes |" автоматически отвечает "y" на вопрос про root
+          args: sh -c "yes | buildozer android debug"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
