@@ -28,24 +28,32 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential ccache git libffi-dev \
             libssl-dev libc6-dev zlib1g-dev libtinfo6 libncurses-dev \
-            cmake libltdl-dev libstdc++6 automake autopoint gettext
+            cmake libltdl-dev libstdc++6 automake autopoint gettext unzip
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
-      - name: Setup Android SDK and Accept Licenses
+      - name: Setup Android SDK (Force correct path)
         run: |
-          # Явно создаем директорию для SDK
+          # Создаем папку, которую Buildozer ожидает увидеть
           SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_DIR"
+          
+          # Скачиваем Command-line Tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
+          
+          # Распаковываем во временную папку
+          mkdir -p /tmp/android-tools
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/android-tools
+          
+          # Копируем содержимое в структуру, которую ищет Buildozer
           mkdir -p "$SDK_DIR/cmdline-tools"
+          mv /tmp/android-tools/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
           
-          # Скачиваем и распаковываем cmdline-tools, если sdkmanager отсутствует
-          if [ ! -f "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
-            wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
-            unzip -q /tmp/cmdline-tools.zip -d "$SDK_DIR/cmdline-tools"
-            mv "$SDK_DIR/cmdline-tools/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
-          fi
+          # Создаем символическую ссылку, чтобы Buildozer нашел sdkmanager по старому пути
+          mkdir -p "$SDK_DIR/tools/bin"
+          ln -sf "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "$SDK_DIR/tools/bin/sdkmanager"
           
-          # Принимаем все лицензии
+          # Принимаем лицензии
           yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Build APK with Buildozer
