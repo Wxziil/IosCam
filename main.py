@@ -29,6 +29,11 @@ from kivy.utils import platform
 from kivy.metrics import dp, sp
 import time
 
+# Запрос разрешений для Android
+if platform == 'android':
+    from android.permissions import request_permissions, Permission
+    request_permissions([Permission.CAMERA, Permission.WRITE_EXTERNAL_STORAGE, Permission.READ_EXTERNAL_STORAGE])
+
 Window.clearcolor = (0, 0, 0, 1)
 
 
@@ -265,7 +270,8 @@ class CameraScreen(Screen):
 
         # --- Камера ---
         try:
-            self.camera = Camera(play=True, resolution=(1920, 1080))
+            # 1280x720 — оптимально для Android, предотвращает вылеты
+            self.camera = Camera(play=True, resolution=(1280, 720))
         except Exception as e:
             print(f"Camera init failed: {e}")
             self.camera = Label(text='Камера недоступна',
