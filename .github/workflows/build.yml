@@ -19,6 +19,8 @@ jobs:
         with:
           command: buildozer android debug
           buildozer_version: stable
+          # Используем образ из GitHub Registry (он надежнее Docker Hub)
+          image: ghcr.io/kivy/buildozer:latest
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
