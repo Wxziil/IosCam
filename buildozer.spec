@@ -5,7 +5,7 @@ package.domain = org.example
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,json
 version = 1.0.0
-requirements = python3,kivy,plyer,pyjnius,android
+requirements = python3,kivy==2.3.0,plyer,pyjnius,android
 orientation = portrait
 fullscreen = 1
 android.permissions = CAMERA, WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE
@@ -13,3 +13,6 @@ android.api = 33
 android.minapi = 24
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
+
+# Фиксируем версию build-tools, чтобы не было ошибки "Aidl not found"
+android.build_tools_version = 33.0.2
