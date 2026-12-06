@@ -14,5 +14,6 @@ android.minapi = 24
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
 
-# Фиксируем стабильную версию build-tools
-android.buildtools_version = 33.0.2
+# Фиксируем NDK и ветку p4a для стабильной сборки
+p4a.branch = develop
+android.ndk = 28c
