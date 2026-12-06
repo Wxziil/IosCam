@@ -1,25 +1,20 @@
-name: Build APK
-
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
       - name: Build with Buildozer (Docker)
-        uses: docker://ghcr.io/kivy/buildozer:latest
+        uses: docker://kivy/buildozer:latest
+        env:
+          BUILDOZER_WARN_ON_ROOT: "0"
         with:
-          # "yes |" автоматически отвечает "y" на вопрос про root
-          args: sh -c "yes | buildozer android debug"
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: apk
-          path: bin/*.apk
+          args: >
+            sh -c '
+            python3 -c "
+            import os, re
+            p = \"buildozer.spec\"
+            txt = open(p).read() if os.path.exists(p) else \"\"
+            if re.search(r\"^\s*warn_on_root\s*=\s*\", txt, re.M):
+                txt = re.sub(r\"^\s*warn_on_root\s*=.*$\", \"warn_on_root = 0\", txt, flags=re.M)
+            elif re.search(r\"^\s*\[buildozer\]\s*$\", txt, re.M):
+                txt = re.sub(r\"(^\s*\[buildozer\]\s*$)\", r\"\1\nwarn_on_root = 0\", txt, count=1, flags=re.M)
+            else:
+                txt = txt + \"\n[buildozer]\nwarn_on_root = 0\n\"
+            open(p, \"w\").write(txt)
+            " && buildozer android debug
+            '
